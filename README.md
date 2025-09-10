@@ -227,27 +227,6 @@ npm run lint
 npm run format
 ```
 
-## 🚀 Deployment
-
-### Vercel (Recommended)
-
-1. Push your code to GitHub
-2. Connect your repository to [Vercel](https://vercel.com)
-3. Add environment variables in Vercel dashboard
-4. Deploy automatically on push
-
-### Other Platforms
-
-The application can be deployed to any platform that supports Next.js:
-
-- Netlify
-- Railway
-- Render
-- AWS Amplify
-- Docker containers
-
-Make sure to set the required environment variables in your deployment platform.
-
 ## 🔒 Environment Variables
 
 | Variable             | Required | Description                                        |
@@ -266,9 +245,3 @@ Make sure to set the required environment variables in your deployment platform.
 
 This project is licensed under the MIT License. See the `LICENSE` file for details.
 
-## 🙏 Acknowledgments
-
-- [OpenRouter](https://openrouter.ai) for providing access to multiple LLM providers
-- [Ollama](https://ollama.ai) for local model deployment
-- [Shadcn](https://ui.shadcn.com/) for the beautiful UI components
-- [Vercel](https://vercel.com) for the hosting platform
