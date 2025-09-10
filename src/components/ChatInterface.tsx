@@ -21,7 +21,7 @@ const availableModels = [
     { value: 'auto', label: 'Choose the best model automatically', description: 'Let AI router select optimal model' },
   
     // Paid model (kept)
-    { value: 'anthropic/claude-sonnet-4', label: 'Claude Sonnet 4', description: 'High-quality reasoning and complex coding' },
+    //{ value: 'anthropic/claude-sonnet-4', label: 'Claude Sonnet 4', description: 'High-quality reasoning and complex coding' },
   
     // Verified free models
     { value: 'openai/gpt-oss-20b:free', label: 'GPT OSS 20B', description: 'Good for general coding and utility tasks' },
@@ -42,11 +42,11 @@ const availableModels = [
     { value: 'openchat/openchat-3.5:free', label: 'OpenChat 3.5', description: 'Balanced, very fast responses' },
   
     // Additional free models
-    { value: 'zai/glm-4.5-air:free', label: 'GLM 4.5 Air', description: 'Free open-weight model for general tasks' },
-    { value: 'sonoma/sonoma-dusk-alpha:free', label: 'Sonoma Dusk Alpha', description: 'Lightweight reasoning and instruction' },
-    { value: 'sonoma/sonoma-sky-alpha:free', label: 'Sonoma Sky Alpha', description: 'Free small model for fast responses' },
-    { value: 'moonshotai/kimi-k2-0905:free', label: 'Kimi K2 0905', description: 'Lightweight instruction-following tasks' },
-    { value: 'bytedance/seed:free', label: 'Seed', description: 'General purpose, fast and lightweight' }
+   // { value: 'zai/glm-4.5-air:free', label: 'GLM 4.5 Air', description: 'Free open-weight model for general tasks' },
+    //{ value: 'sonoma/sonoma-dusk-alpha:free', label: 'Sonoma Dusk Alpha', description: 'Lightweight reasoning and instruction' },
+    //{ value: 'sonoma/sonoma-sky-alpha:free', label: 'Sonoma Sky Alpha', description: 'Free small model for fast responses' },
+    //{ value: 'moonshotai/kimi-k2-0905:free', label: 'Kimi K2 0905', description: 'Lightweight instruction-following tasks' },
+    //{ value: 'bytedance/seed:free', label: 'Seed', description: 'General purpose, fast and lightweight' }
   ]
   
 
@@ -54,7 +54,7 @@ export function ChatInterface() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
-      content: 'Welcome to free_bot! I\'m your intelligent AI assistant powered by multiple free cutting-edge LLMs. I can automatically select the optimal model for each query, or you can choose a specific model from the dropdown below. Ask me anything - from coding help to creative writing, analysis, or general questions!',
+      content: 'Welcome to FROT(FRee bOT)! I\'m your intelligent AI assistant powered by multiple free cutting-edge LLMs. I can automatically select the optimal model for each query, or you can choose a specific model from the dropdown below. Ask me anything - from coding help to creative writing, analysis, or general questions!',
       role: 'assistant',
       timestamp: '2024-01-01T00:00:00.000Z',
       model: 'deepseek/deepseek-chat-v3.1:free'
@@ -233,11 +233,11 @@ export function ChatInterface() {
           <div className="text-center">
             <div className="flex items-center justify-center mb-2">
               <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-purple-400 via-pink-400 to-purple-600 bg-clip-text text-transparent">
-                free_bot
+                FROT
               </h1>
             </div>
             <p className="text-purple-200/80 mb-2 text-base">
-              Intelligent LLM Router - AI automatically selects the best free(and one paid) model
+              Intelligent LLM Router - AI automatically selects the best free model
             </p>
             
             {/* Current Model Badge */}

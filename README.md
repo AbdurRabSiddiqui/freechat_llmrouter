@@ -1,26 +1,55 @@
-# Next.js Template
+# LLM Router
 
-This is a template repository showcasing Next.js Server Actions, React Server Components, and modern data fetching patterns. The project includes a Todo list implementation and examples of API integration with proper loading states and error handling.
+An intelligent LLM routing system built with Next.js that automatically selects the best language model for your queries based on task type, context, and model capabilities. Features dynamic fallback strategies and supports both OpenRouter and local Ollama deployments.
 
-## Features
+## 🚀 Features
 
-- **Todo List**: Server-side data mutations using Next.js Server Actions
-- **Data Fetching Example**: Demonstrates React Suspense and loading states
+### Intelligent Model Selection
+
+- **Smart Routing**: Automatically detects query type (frontend, backend, algorithms, reasoning) and selects optimal models
+- **Dynamic Fallbacks**: Multi-tier fallback system with task-specific, high-quality, and reliable model alternatives
+- **Context-Aware**: Analyzes query content to match with specialized models (React/CSS → Qwen Coder, DSA → Mistral Large, etc.)
+
+### Model Support
+
+- **OpenRouter Integration**: Access to 15+ free and premium models including DeepSeek, Qwen, Llama, Mistral, and more
+- **Local Ollama Support**: Development mode with local model deployment
+- **Fallback Resilience**: Automatic retry logic with exponential backoff and model switching
+
+### Modern Architecture
+
+- **Next.js 15**: App Router with React Server Components
+- **Type Safety**: Full TypeScript support with Zod validation
 - **Modern UI**: Built with Shadcn UI components and Tailwind CSS
-- **Error Handling**: Proper error boundaries and user feedback
-- **Type Safety**: Full TypeScript support
+- **Error Handling**: Comprehensive error boundaries and user feedback
+- **Server Actions**: Efficient server-side data mutations
 
-## Tech Stack
+## 🛠 Tech Stack
 
-- [Next.js](https://nextjs.org) - React framework
-- [Shadcn UI](https://ui.shadcn.com/) - Component library
-- [Tailwind CSS](https://tailwindcss.com) - Styling
-- [TypeScript](https://www.typescriptlang.org/) - Type safety
+- **Framework**: [Next.js 15](https://nextjs.org) with App Router
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **UI Components**: [Shadcn UI](https://ui.shadcn.com/) + [Radix UI](https://www.radix-ui.com/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com)
+- **LLM Integration**: [OpenAI SDK](https://github.com/openai/openai-node) (compatible with OpenRouter)
+- **Validation**: [Zod](https://zod.dev) for schema validation
+- **Forms**: [React Hook Form](https://react-hook-form.com/)
 
-## Getting Started
+## 📋 Prerequisites
 
-1. Clone the repository
-2. Install dependencies:
+- Node.js 18+
+- npm, yarn, or pnpm
+- OpenRouter API key (for cloud models) or Ollama installation (for local models)
+
+## 🚀 Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone <repository-url>
+cd llm-router-1
+```
+
+### 2. Install Dependencies
 
 ```bash
 npm install
@@ -30,9 +59,40 @@ yarn install
 pnpm install
 ```
 
-3. Set up your environment variables in the `.env` file.
+### 3. Environment Setup
 
-4. Start the development server:
+Create a `.env.local` file in the root directory:
+
+```env
+# Required: OpenRouter API Key
+OPENROUTER_API_KEY=your_openrouter_api_key_here
+
+# Optional: Local Development with Ollama
+DEV_USE_OLLAMA=false
+OLLAMA_BASE_URL=http://localhost:11434/v1
+```
+
+#### Getting an OpenRouter API Key
+
+1. Visit [OpenRouter.ai](https://openrouter.ai)
+2. Sign up for an account
+3. Navigate to the API Keys section
+4. Generate a new API key
+5. Add it to your `.env.local` file
+
+#### Using Local Ollama (Optional)
+
+For local development without API costs:
+
+1. Install [Ollama](https://ollama.ai)
+2. Pull required models:
+   ```bash
+   ollama pull llama3.2:latest
+   ollama pull mistral:latest
+   ```
+3. Set `DEV_USE_OLLAMA=true` in your `.env.local`
+
+### 4. Run the Development Server
 
 ```bash
 npm run dev
@@ -42,26 +102,168 @@ yarn dev
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the application.
+Open [http://localhost:3000](http://localhost:3000) to see the application.
 
-## Project Structure
+## 🏗 Project Structure
 
-- `app/page.tsx` - Main page with Todo list implementation
-- `app/example/page.tsx` - Data fetching example with loading states
-- `app/actions/*` - Server Actions for data mutations
-- `components/ui/*` - Shadcn UI components
+```
+src/
+├── app/
+│   ├── api/chat/
+│   │   └── route.ts          # Main LLM routing API endpoint
+│   ├── actions/
+│   │   └── fetchData.ts      # Server actions for data fetching
+│   ├── components/
+│   │   └── TodoList.tsx      # Example todo list component
+│   ├── client-chat.tsx       # Client-side chat interface
+│   ├── layout.tsx           # Root layout
+│   └── page.tsx             # Home page
+├── components/
+│   ├── ChatInterface.tsx     # Main chat UI component
+│   ├── ClientChat.tsx       # Client chat wrapper
+│   └── ui/                  # Shadcn UI components
+├── config/
+│   └── env.ts               # Environment validation
+├── hooks/
+│   └── useToast.ts          # Toast notifications hook
+├── lib/
+│   └── utils.ts             # Utility functions
+└── utils/
+    └── logger.ts            # Logging utilities
+```
 
-## Learn More
+## 🤖 Model Selection Logic
 
-To learn more about the technologies used in this project:
+The system intelligently routes queries based on content analysis:
 
-- [Next.js Documentation](https://nextjs.org/docs) - Next.js features and API
-- [Server Actions](https://nextjs.org/docs/app/building-your-application/data-fetching/server-actions) - Learn about Next.js Server Actions
-- [Shadcn UI Documentation](https://ui.shadcn.com) - Learn about Shadcn UI components
-- [Tailwind CSS Documentation](https://tailwindcss.com/docs) - Learn about Tailwind CSS
+### Default Model
 
-## Deploy on Vercel
+- **DeepSeek Chat v3.1**: High-quality general-purpose model
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme).
+### Task-Specific Routing
 
-Check out the [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Frontend/React/CSS**: `qwen/qwen2.5-coder-32b:free`
+- **Algorithms/DSA**: `mistralai/mistral-large-2411:free`
+- **Backend/API/SQL**: `meta-llama/llama-3.1-70b-instruct:free`
+- **Reasoning/Logic**: `deepseek/deepseek-r1:free`
+
+### Fallback Strategy
+
+1. **Task-Specific Models**: Best suited for detected query type
+2. **High-Quality Models**: Premium models with strong overall capabilities
+3. **Reliable Fallbacks**: Fast, lightweight models for final fallback
+
+### Supported Models
+
+| Model                                    | Best For                 | Context Window |
+| ---------------------------------------- | ------------------------ | -------------- |
+| `deepseek/deepseek-chat-v3.1:free`       | General purpose, default | ~128k          |
+| `qwen/qwen2.5-coder-32b:free`            | Frontend, React, CSS     | ~32k           |
+| `mistralai/mistral-large-2411:free`      | Algorithms, reasoning    | ~128k          |
+| `meta-llama/llama-3.1-70b-instruct:free` | Backend, APIs            | ~128k          |
+| `deepseek/deepseek-r1:free`              | Step-by-step reasoning   | ~128k          |
+| `openchat/openchat-3.5:free`             | Fast responses           | ~8k            |
+
+## 🔧 API Usage
+
+### Chat Endpoint
+
+```typescript
+POST /api/chat
+
+// Request body
+{
+  "message": "How do I implement a React component?",
+  "messages": [...], // Optional: full conversation history
+  "forceModel": "qwen/qwen2.5-coder-32b:free" // Optional: override model selection
+}
+
+// Response
+{
+  "message": "Here's how to implement a React component...",
+  "model": "qwen/qwen2.5-coder-32b:free"
+}
+```
+
+### Example Usage
+
+```javascript
+const response = await fetch("/api/chat", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    message: "Explain binary search algorithm",
+  }),
+});
+
+const data = await response.json();
+console.log(data.message); // AI response
+console.log(data.model); // Selected model
+```
+
+## 🛠 Development Scripts
+
+```bash
+# Start development server
+npm run dev
+
+# Build for production
+npm run build
+
+# Start production server
+npm run start
+
+# Run linting
+npm run lint
+
+# Format code
+npm run format
+```
+
+## 🚀 Deployment
+
+### Vercel (Recommended)
+
+1. Push your code to GitHub
+2. Connect your repository to [Vercel](https://vercel.com)
+3. Add environment variables in Vercel dashboard
+4. Deploy automatically on push
+
+### Other Platforms
+
+The application can be deployed to any platform that supports Next.js:
+
+- Netlify
+- Railway
+- Render
+- AWS Amplify
+- Docker containers
+
+Make sure to set the required environment variables in your deployment platform.
+
+## 🔒 Environment Variables
+
+| Variable             | Required | Description                                              |
+| -------------------- | -------- | -------------------------------------------------------- |
+| `OPENROUTER_API_KEY` | Yes      | Your OpenRouter API key for accessing cloud models       |
+| `DEV_USE_OLLAMA`     | No       | Set to `true` to use local Ollama instead of OpenRouter  |
+| `OLLAMA_BASE_URL`    | No       | Ollama server URL (default: `http://localhost:11434/v1`) |
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📝 License
+
+This project is licensed under the MIT License. See the `LICENSE` file for details.
+
+## 🙏 Acknowledgments
+
+- [OpenRouter](https://openrouter.ai) for providing access to multiple LLM providers
+- [Ollama](https://ollama.ai) for local model deployment
+- [Shadcn](https://ui.shadcn.com/) for the beautiful UI components
+- [Vercel](https://vercel.com) for the hosting platform
