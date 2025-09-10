@@ -1,6 +1,6 @@
 # LLM Router
 
-An intelligent LLM routing system built with Next.js that automatically selects the best language model for your queries based on task type, context, and model capabilities. Features dynamic fallback strategies and supports both OpenRouter and local Ollama deployments.
+An intelligent LLM routing system built with Next.js that automatically selects the best language model for your queries based on task type, context, and model capabilities. Features dynamic fallback strategies and integrates with OpenRouter for multi-model access.
 
 ## 🚀 Features
 
@@ -13,8 +13,11 @@ An intelligent LLM routing system built with Next.js that automatically selects 
 ### Model Support
 
 - **OpenRouter Integration**: Access to 15+ free and premium models including DeepSeek, Qwen, Llama, Mistral, and more
-- **Local Ollama Support**: Development mode with local model deployment
 - **Fallback Resilience**: Automatic retry logic with exponential backoff and model switching
+
+## 🎯 Purpose
+
+This project primarily showcases engineering skills across Next.js App Router, React Server Components, TypeScript, and modern UI with Shadcn. It highlights practical LLM engineering: dynamic model routing, robust fallback strategies, resilient error handling, and clean API design.
 
 ### Modern Architecture
 
@@ -38,7 +41,7 @@ An intelligent LLM routing system built with Next.js that automatically selects 
 
 - Node.js 18+
 - npm, yarn, or pnpm
-- OpenRouter API key (for cloud models) or Ollama installation (for local models)
+- OpenRouter API key
 
 ## 🚀 Getting Started
 
@@ -61,15 +64,11 @@ pnpm install
 
 ### 3. Environment Setup
 
-Create a `.env.local` file in the root directory:
+Create a `.env` file in the root directory:
 
 ```env
 # Required: OpenRouter API Key
 OPENROUTER_API_KEY=your_openrouter_api_key_here
-
-# Optional: Local Development with Ollama
-DEV_USE_OLLAMA=false
-OLLAMA_BASE_URL=http://localhost:11434/v1
 ```
 
 #### Getting an OpenRouter API Key
@@ -79,18 +78,6 @@ OLLAMA_BASE_URL=http://localhost:11434/v1
 3. Navigate to the API Keys section
 4. Generate a new API key
 5. Add it to your `.env.local` file
-
-#### Using Local Ollama (Optional)
-
-For local development without API costs:
-
-1. Install [Ollama](https://ollama.ai)
-2. Pull required models:
-   ```bash
-   ollama pull llama3.2:latest
-   ollama pull mistral:latest
-   ```
-3. Set `DEV_USE_OLLAMA=true` in your `.env.local`
 
 ### 4. Run the Development Server
 
@@ -163,6 +150,26 @@ The system intelligently routes queries based on content analysis:
 | `meta-llama/llama-3.1-70b-instruct:free` | Backend, APIs            | ~128k          |
 | `deepseek/deepseek-r1:free`              | Step-by-step reasoning   | ~128k          |
 | `openchat/openchat-3.5:free`             | Fast responses           | ~8k            |
+
+### Models used by the router
+
+The router may select among the following OpenRouter model slugs depending on the task and availability:
+
+- `deepseek/deepseek-chat-v3.1:free` (default)
+- `qwen/qwen2.5-coder-32b:free`
+- `mistralai/mistral-large-2411:free`
+- `meta-llama/llama-3.1-70b-instruct:free`
+- `deepseek/deepseek-r1:free`
+- `qwen/qwen3-235b-a22b:free`
+- `meta-llama/llama-4-maverick:free`
+- `deepseek/deepseek-chat-v3-0324:free`
+- `openai/gpt-oss-20b:free`
+- `microsoft/wizardlm-2-8x22b:free`
+- `openchat/openchat-3.5:free`
+- `meta-llama/llama-3.1-8b-instruct:free`
+- `google/gemma-2-7b-it:free`
+- `nousresearch/hermes-2-pro-mistral:free`
+- `mistralai/mistral-7b-instruct:free`
 
 ## 🔧 API Usage
 
@@ -243,11 +250,9 @@ Make sure to set the required environment variables in your deployment platform.
 
 ## 🔒 Environment Variables
 
-| Variable             | Required | Description                                              |
-| -------------------- | -------- | -------------------------------------------------------- |
-| `OPENROUTER_API_KEY` | Yes      | Your OpenRouter API key for accessing cloud models       |
-| `DEV_USE_OLLAMA`     | No       | Set to `true` to use local Ollama instead of OpenRouter  |
-| `OLLAMA_BASE_URL`    | No       | Ollama server URL (default: `http://localhost:11434/v1`) |
+| Variable             | Required | Description                                        |
+| -------------------- | -------- | -------------------------------------------------- |
+| `OPENROUTER_API_KEY` | Yes      | Your OpenRouter API key for accessing cloud models |
 
 ## 🤝 Contributing
 
