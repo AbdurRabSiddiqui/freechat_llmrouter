@@ -125,7 +125,6 @@ export async function POST(request: Request) {
 
     const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 
-    let lastError: unknown = null
     for (const m of uniqueModels) {
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
@@ -136,7 +135,6 @@ export async function POST(request: Request) {
           })
         } catch (unknownError) {
           const e = unknownError as { status?: number; code?: number; message?: string }
-          lastError = e
           const status = e?.status ?? e?.code
           const msg: string = e?.message ?? ''
           // skip invalid model quickly
