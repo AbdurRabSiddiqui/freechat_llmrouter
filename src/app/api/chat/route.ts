@@ -25,9 +25,11 @@ export async function POST(request: Request) {
   try {
     let model = 'deepseek/deepseek-chat-v3.1:free'
     
-    if (body?.forceModel) {
+    const forcedModel = body?.forceModel
+    const isForced = typeof forcedModel === 'string' && forcedModel.length > 0
+    if (isForced) {
       // Use manually selected model
-      model = body.forceModel
+      model = forcedModel
     } else {
       // Deterministic router (no LLM call): pick by simple rules
       const q = inputMessage.toLowerCase()
@@ -109,9 +111,11 @@ export async function POST(request: Request) {
     }
 
     // robust attempt with backoff + dynamic model fallbacks
-    const candidateModels: string[] = usingOllama
-      ? [ 'llama3.2:latest', 'mistral:latest' ]
-      : getBestFallbackModels(model, inputMessage)
+    const candidateModels: string[] = isForced
+      ? [model]
+      : (usingOllama
+        ? ['llama3.2:latest', 'mistral:latest']
+        : getBestFallbackModels(model, inputMessage))
 
     const uniqueModels = Array.from(new Set(candidateModels)).filter(Boolean)
 
@@ -130,10 +134,11 @@ export async function POST(request: Request) {
           return new Response(JSON.stringify({ message: assistant, model: m }), {
             headers: { 'Content-Type': 'application/json' },
           })
-        } catch (e: any) {
+        } catch (unknownError) {
+          const e = unknownError as { status?: number; code?: number; message?: string }
           lastError = e
-          const status = e?.status || e?.code
-          const msg: string = e?.message || ''
+          const status = e?.status ?? e?.code
+          const msg: string = e?.message ?? ''
           // skip invalid model quickly
           if (String(msg).includes('No endpoints found') || String(msg).includes('not a valid model')) {
             break
@@ -144,7 +149,7 @@ export async function POST(request: Request) {
             continue
           }
           // transient server errors → small backoff
-          if (status >= 500) {
+          if (typeof status === 'number' && status >= 500) {
             await sleep(200 * (attempt + 1))
             continue
           }
@@ -172,6 +177,7 @@ export async function POST(request: Request) {
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 async function llmRouter(message: string) {
   const systemPrompt = `
 You are an expert in selecting the best LLM for a given task. Choose based on:
@@ -189,12 +195,6 @@ Available LLMs (OpenRouter slugs) with features and best use cases:
   - Context window: 131,072
   - Price: Free
   - Best for: General coding + utility tasks where cost matters.
-
-- anthropic/claude-sonnet-4
-  - Description: Improved coding/reasoning precision vs Sonnet 3.7; SOTA SWE-bench (72.7%); reliable instruction following; efficient.
-  - Context window: Not publicly specified
-  - Price: Paid / subscription-based
-  - Best for: High-quality reasoning, complex coding tasks, reliability-sensitive flows.
 
 - deepseek/deepseek-chat-v3-0324:free
   - Description: Large hybrid reasoning MoE (671B total, 37B active). "Thinking"/"non-thinking" modes; strong for tool use and code.

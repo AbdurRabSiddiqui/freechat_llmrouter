@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+// Card import removed as it's unused
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -98,7 +98,7 @@ export function ChatInterface() {
     setIsLoading(true)
 
     try {
-      const requestBody: any = {
+      const requestBody: { message: string; messages: Array<{ role: Message['role']; content: string }>; forceModel?: string } = {
         message: input.trim(),
         messages: [...messages, userMessage].map(msg => ({
           role: msg.role,
@@ -144,7 +144,21 @@ export function ChatInterface() {
     } catch (error) {
       console.error('Chat error:', error)
 
-      // Fallback strategy: try a sequence of fast/free uncensored models
+      // If user manually selected a model, do not run client-side fallbacks
+      if (selectedModel !== 'auto') {
+        const fallbackMessage: Message = {
+          id: (Date.now() + 3).toString(),
+          content: 'The selected model is unavailable right now. Please try again or choose another model.',
+          role: 'assistant',
+          timestamp: new Date().toISOString(),
+          model: selectedModel
+        }
+        setMessages(prev => [...prev, fallbackMessage])
+        setCurrentModel(selectedModel)
+        return
+      }
+
+      // Auto mode: try simple client-side fallbacks
       const fallbackModels: string[] = [
         'openchat/openchat-3.5:free',
         'mistralai/mistral-7b-instruct:free',
@@ -154,8 +168,7 @@ export function ChatInterface() {
 
       for (const fm of fallbackModels) {
         try {
-          if (selectedModel === fm) continue
-          const retryBody: any = {
+          const retryBody: { message: string; messages: Array<{ role: Message['role']; content: string }>; forceModel: string } = {
             message: userMessage.content,
             messages: [...messages, userMessage].map(msg => ({ role: msg.role, content: msg.content })),
             forceModel: fm
@@ -177,7 +190,7 @@ export function ChatInterface() {
           setMessages(prev => [...prev, assistantMessage])
           setCurrentModel(retryData.model || fm)
           return
-        } catch (e) {
+        } catch {
           // Try next fallback
         }
       }
