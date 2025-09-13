@@ -57,13 +57,13 @@ export function ChatInterface() {
       content: 'Welcome to FROT(FRee bOT)! I\'m your intelligent AI assistant powered by multiple free cutting-edge LLMs. I can automatically select the optimal model for each query, or you can choose a specific model from the dropdown below. Ask me anything - from coding help to creative writing, analysis, or general questions!',
       role: 'assistant',
       timestamp: '2024-01-01T00:00:00.000Z',
-      model: 'deepseek/deepseek-chat-v3.1:free'
+      model: 'openrouter/auto'
     }
   ])
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [selectedModel, setSelectedModel] = useState<string>('auto')
-  const [currentModel, setCurrentModel] = useState<string>('deepseek/deepseek-chat-v3.1:free')
+  const [currentModel, setCurrentModel] = useState<string>('openrouter/auto')
   const scrollAreaRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 

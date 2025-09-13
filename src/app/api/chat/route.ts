@@ -2,14 +2,21 @@ import { OpenAI } from "openai";
 import { env } from "@/config/env";
 
 const usingOllama = (env.DEV_USE_OLLAMA || '').toLowerCase() === 'true'
-const openai = new OpenAI({
-  baseURL: usingOllama ? (env.OLLAMA_BASE_URL || 'http://localhost:11434/v1') : 'https://openrouter.ai/api/v1',
-  apiKey: usingOllama ? 'ollama' : env.OPENROUTER_API_KEY,
-})
 
 
 
 export async function POST(request: Request) {
+  // Guard: ensure API key exists when not using Ollama. Avoids constructing client when missing
+  if (!usingOllama && !env.OPENROUTER_API_KEY) {
+    return new Response(JSON.stringify({
+      error: 'Missing OPENROUTER_API_KEY. Set it in Vercel env or enable DEV_USE_OLLAMA.'
+    }), { status: 500, headers: { 'Content-Type': 'application/json' } })
+  }
+
+  const openai = new OpenAI({
+    baseURL: usingOllama ? (env.OLLAMA_BASE_URL || 'http://localhost:11434/v1') : 'https://openrouter.ai/api/v1',
+    apiKey: usingOllama ? 'ollama' : env.OPENROUTER_API_KEY,
+  })
   type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string }
   const body = await request.json().catch(() => ({})) as { 
     message?: string; 
@@ -23,21 +30,14 @@ export async function POST(request: Request) {
 
   // Select model via router prompt or use forced model
   try {
-    let model = 'deepseek/deepseek-chat-v3.1:free'
+    let model = 'openrouter/auto'
     
     const forcedModel = body?.forceModel
     const isForced = typeof forcedModel === 'string' && forcedModel.length > 0
     if (isForced) {
       // Use manually selected model
       model = forcedModel
-    } else {
-      // Deterministic router (no LLM call): pick by simple rules
-      const q = inputMessage.toLowerCase()
-      if (q.includes('css') || q.includes('react') || q.includes('tailwind')) model = 'qwen/qwen2.5-coder-32b:free'
-      else if (q.includes('algorithm') || q.includes('dsa')) model = 'mistralai/mistral-large-2411:free'
-      else if (q.includes('backend') || q.includes('sql') || q.includes('api')) model = 'meta-llama/llama-3.1-70b-instruct:free'
-      else model = 'deepseek/deepseek-chat-v3.1:free'
-    }
+    } // else keep 'openrouter/auto'
 
     // Dynamic fallback model selection based on task type and capabilities
     const getBestFallbackModels = (primaryModel: string, query: string): string[] => {
@@ -45,8 +45,6 @@ export async function POST(request: Request) {
       
       // High-quality models prioritized by capability and reliability
       const highQualityModels = [
-        'deepseek/deepseek-chat-v3.1:free',
-        'deepseek/deepseek-r1:free', 
         'qwen/qwen3-235b-a22b:free',
         'meta-llama/llama-4-maverick:free',
         'meta-llama/llama-3.1-70b-instruct:free',
@@ -59,31 +57,26 @@ export async function POST(request: Request) {
       if (q.includes('css') || q.includes('react') || q.includes('tailwind') || q.includes('frontend')) {
         taskSpecificFallbacks = [
           'qwen/qwen2.5-coder-32b:free',
-          'deepseek/deepseek-chat-v3-0324:free',
           'openai/gpt-oss-20b:free'
         ]
       } else if (q.includes('algorithm') || q.includes('dsa') || q.includes('math')) {
         taskSpecificFallbacks = [
           'mistralai/mistral-large-2411:free',
-          'meta-llama/llama-4-maverick:free',
-          'deepseek/deepseek-r1:free'
+          'meta-llama/llama-4-maverick:free'
         ]
       } else if (q.includes('backend') || q.includes('sql') || q.includes('api') || q.includes('server')) {
         taskSpecificFallbacks = [
           'meta-llama/llama-3.1-70b-instruct:free',
-          'deepseek/deepseek-r1:free',
           'microsoft/wizardlm-2-8x22b:free'
         ]
       } else if (q.includes('reasoning') || q.includes('logic') || q.includes('analysis')) {
         taskSpecificFallbacks = [
-          'deepseek/deepseek-r1:free',
           'mistralai/mistral-large-2411:free',
           'qwen/qwen3-235b-a22b:free'
         ]
       } else {
         // General purpose fallbacks
         taskSpecificFallbacks = [
-          'deepseek/deepseek-chat-v3-0324:free',
           'qwen/qwen3-235b-a22b:free',
           'microsoft/wizardlm-2-8x22b:free'
         ]
@@ -159,7 +152,7 @@ export async function POST(request: Request) {
     // Final friendly response instead of 500
     return new Response(JSON.stringify({
       message: 'I’m ready to help, but services are busy. Please resend or try a shorter version.',
-      model: model
+      model: 'openrouter/auto'
     }), {
       headers: { 'Content-Type': 'application/json' },
     })
@@ -301,8 +294,12 @@ Output ONLY JSON of the form: {"model": "<model_name>"}
 `
 
   try {
-    const response = await openai.chat.completions.create({
-      model: "deepseek/deepseek-chat-v3.1:free",
+    const client = new OpenAI({
+      baseURL: usingOllama ? (env.OLLAMA_BASE_URL || 'http://localhost:11434/v1') : 'https://openrouter.ai/api/v1',
+      apiKey: usingOllama ? 'ollama' : env.OPENROUTER_API_KEY,
+    })
+    const response = await client.chat.completions.create({
+      model: "openrouter/auto",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: message },
@@ -311,7 +308,7 @@ Output ONLY JSON of the form: {"model": "<model_name>"}
     return response.choices[0].message.content
   } catch (error) {
     console.error('Router selection error:', error)
-    return '{"model": "deepseek/deepseek-chat-v3.1:free"}'
+    return '{"model": "openrouter/auto"}'
   }
 }
 
